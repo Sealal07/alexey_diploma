@@ -1,0 +1,139 @@
+{% extends 'articles/base.html' %}
+{% block title %}{% if action == 'create' %}Новая статья{% else %}Редактирование: {{ article.title }}{% endif %}{% endblock %}
+
+{% block content %}
+    <div class="form-container">
+        <div class="breadcrumb">
+            <a href="{% url 'articles:article_list' %}">Все статьи</a>
+            <span>/</span>
+            {% if action == 'create' %}
+                <span>Новая статья</span>
+            {% else %}
+                <a href="{% url 'articles:article_detail' article.slug %}">{{ article.title }}</a>
+                <span>/</span>
+                <span>Редактирование</span>
+            {% endif %}
+        </div>
+
+        <div class="form-header">
+            <h1>{% if action == 'create' %}Новая статья{% else %}Редактирование статьи{% endif %}</h1>
+            <p>{% if action == 'create' %}Создайте новую публикацию{% else %}Внесите изменения в вашу статью{% endif %}</p>
+        </div>
+
+        <div class="form-card">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.title.id_for_label }}">
+                        Заголовок <span class="form-label-required">*</span>
+                    </label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        <div style="color: #dc2626; font-size: 0.8rem; margin-top: 4px;">{{ form.title.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.slug.id_for_label }}">
+                        URL-идентификатор
+                    </label>
+                    {{ form.slug }}
+                    <div class="form-help">Автоматически генерируется из заголовка, если оставить пустым</div>
+                    {% if form.slug.errors %}
+                        <div style="color: #dc2626; font-size: 0.8rem; margin-top: 4px;">{{ form.slug.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.content.id_for_label }}">
+                        Содержимое <span class="form-label-required">*</span>
+                    </label>
+                    {{ form.content }}
+                    {% if form.content.errors %}
+                        <div style="color: #dc2626; font-size: 0.8rem; margin-top: 4px;">{{ form.content.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.featured_image.id_for_label }}">
+                        Изображение статьи
+                    </label>
+                    {{ form.featured_image }}
+                    {% if article and article.featured_image %}
+                        <div style="margin-top: 8px;">
+                            <img src="{{ article.featured_image.url }}" alt="Текущее изображение" style="max-height: 100px; border-radius: 8px;">
+                        </div>
+                    {% endif %}
+                    {% if form.featured_image.errors %}
+                        <div style="color: #dc2626; font-size: 0.8rem; margin-top: 4px;">{{ form.featured_image.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <div class="form-checkbox-wrapper">
+                        {{ form.is_published }}
+                        <label class="form-label" for="{{ form.is_published.id_for_label }}" style="margin-bottom: 0;">
+                            Опубликовать статью сразу
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">
+                        {% if action == 'create' %}
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            Создать статью
+                        {% else %}
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                <path d="M2 14l1-5L12 2l3 3-9 9-4 1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            </svg>
+                            Сохранить изменения
+                        {% endif %}
+                    </button>
+                    <a href="{% if article %}{% url 'articles:article_detail' article.slug %}{% else %}{% url 'articles:article_list' %}{% endif %}" class="btn-secondary">
+                        Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Auto-generate slug from title
+        document.addEventListener('DOMContentLoaded', function() {
+            const titleInput = document.getElementById('{{ form.title.id_for_label }}');
+            const slugInput = document.getElementById('{{ form.slug.id_for_label }}');
+            let slugTouched = false;
+
+            if (slugInput) {
+                slugInput.addEventListener('input', function() {
+                    slugTouched = true;
+                });
+
+                titleInput.addEventListener('input', function() {
+                    if (!slugTouched) {
+                        const slug = titleInput.value
+                            .toLowerCase()
+                            .replace(/[а-яё]/g, function(m) {
+                                var map = {
+                                    'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'zh',
+                                    'з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o',
+                                    'п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts',
+                                    'ч':'ch','ш':'sh','щ':'shch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'
+                                };
+                                return map[m] || m;
+                            })
+                            .replace(/[^a-z0-9\s-]/g, '')
+                            .replace(/\s+/g, '-')
+                            .replace(/-+/g, '-')
+                            .replace(/^-|-$/g, '');
+                        slugInput.value = slug;
+                    }
+                });
+            }
+        });
+    </script>
+{% endblock %}

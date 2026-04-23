@@ -1,0 +1,59 @@
+{% extends 'articles/base.html' %}
+{% block title %}{{ article.title }}{% endblock %}
+
+{% block content %}
+    <div class="article-detail">
+        <div class="breadcrumb">
+            <a href="{% url 'articles:article_list' %}">Все статьи</a>
+            <span>/</span>
+            <span>{{ article.title }}</span>
+        </div>
+
+        <div class="article-header">
+            <h1>{{ article.title }}</h1>
+            <div class="article-detail-meta">
+                <div class="detail-author">
+                    <div class="detail-avatar">{{ article.author.username|first|upper }}</div>
+                    <div class="detail-author-info">
+                        <span class="detail-author-name">{{ article.author.username }}</span>
+                        <span class="detail-date">{{ article.created_at|date:"d F Y, H:i" }}</span>
+                    </div>
+                </div>
+                {% if article.updated_at != article.created_at %}
+                    <span class="detail-date">Обновлено: {{ article.updated_at|date:"d F Y, H:i" }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if article.featured_image %}
+            <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" class="article-featured-image">
+        {% endif %}
+
+        <div class="article-body">
+            {{ article.content|safe }}
+        </div>
+
+        <div class="article-actions">
+            <a href="{% url 'articles:article_list' %}" class="btn-back">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                К списку статей
+            </a>
+            {% if user == article.author %}
+                <a href="{% url 'articles:article_edit' article.slug %}" class="btn-secondary">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M11.5 2.5l2 2L5 13H3v-2L11.5 2.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                    </svg>
+                    Редактировать
+                </a>
+                <a href="{% url 'articles:article_delete' article.slug %}" class="btn-danger">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M3 4h10M6 4V3a1 1 0 011-1h2a1 1 0 011 1v1M5 4v9a1 1 0 001 1h4a1 1 0 001-1V4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Удалить
+                </a>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

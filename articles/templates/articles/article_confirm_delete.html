@@ -1,0 +1,33 @@
+{% extends 'articles/base.html' %}
+{% block title %}Удаление статьи {% endblock %}
+
+{% block content %}
+    <div class="delete-container">
+        <div class="delete-card">
+            <div class="delete-icon">
+                <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+                    <circle cx="30" cy="30" r="28" fill="#fef2f2" stroke="#fecaca" stroke-width="2"/>
+                    <path d="M20 22h20M25 22V19a1 1 0 011-1h8a1 1 0 011 1v3M23 22v18a1 1 0 001 1h12a1 1 0 001-1V22" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M28 28v8M32 28v8" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h2>Удалить статью?</h2>
+            <p>Вы собираетесь удалить статью <span class="article-name">"{{ article.title }}"</span>. Это действие нельзя отменить.</p>
+
+            <form method="post">
+                {% csrf_token %}
+                <div style="display: flex; gap: 12px; justify-content: center;">
+                    <button type="submit" class="btn-danger">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        Да, удалить
+                    </button>
+                    <a href="{% url 'articles:article_detail' article.slug %}" class="btn-secondary">
+                        Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

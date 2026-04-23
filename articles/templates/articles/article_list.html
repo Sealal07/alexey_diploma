@@ -1,0 +1,81 @@
+{% extends 'articles/base.html' %}
+{% block title %}Рыбки{% endblock %}
+
+{% block content %}
+    <div class="hero">
+        <h1>Рыбки</h1>
+        <p>Lorem ipsum dolore</p>
+    </div>
+
+    <form method="get" class="search-bar">
+        <input type="text" name="q" value="{{ query }}" placeholder="Поиск статей по заголовку или содержанию..." class="search-input">
+        <button type="submit" class="btn-search">Найти</button>
+    </form>
+
+    {% if articles %}
+        <div class="articles-grid">
+            {% for article in articles %}
+                <article class="article-card">
+                    <div class="article-card-image">
+                        {% if article.featured_image %}
+                            <img src="{{ article.featured_image.url }}" alt="{{ article.title }}">
+                        {% else %}
+                            <div class="placeholder-wave">
+                                <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+                                    <path d="M10 45c10-12 20-20 30-20s20 8 30 20" stroke="rgba(255,255,255,0.2)" stroke-width="3" stroke-linecap="round"/>
+                                    <path d="M10 55c10-8 20-14 30-14s20 6 30 14" stroke="rgba(255,255,255,0.15)" stroke-width="3" stroke-linecap="round"/>
+                                    <circle cx="40" cy="30" r="8" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+                                    <path d="M36 28l4-4 4 4" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-linecap="round"/>
+                                    <path d="M40 24v8" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="article-card-body">
+                        <div class="article-meta">
+                            <span class="article-author-badge">
+                                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                                    <circle cx="6" cy="4" r="3" fill="currentColor"/>
+                                    <path d="M1 11c0-3 2-5 5-5s5 2 5 5" fill="currentColor"/>
+                                </svg>
+                                {{ article.author.username }}
+                            </span>
+                            <span class="article-date">
+                                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                                    <rect x="1" y="2" width="10" height="9" rx="1" stroke="currentColor" stroke-width="1.5"/>
+                                    <path d="M1 5h10M4 1v2M8 1v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                                {{ article.created_at|date:"d M Y" }}
+                            </span>
+                        </div>
+                        <h3><a href="{% url 'articles:article_detail' article.slug %}">{{ article.title }}</a></h3>
+                        <p class="article-excerpt">{{ article.get_excerpt }}</p>
+                        <a href="{% url 'articles:article_detail' article.slug %}" class="btn-read-more">
+                            Читать далее
+                            <span class="arrow">&rarr;</span>
+                        </a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+                    <circle cx="40" cy="40" r="35" stroke="#cbd5e1" stroke-width="2"/>
+                    <path d="M25 45c10-8 20-12 30-8" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M25 52c10-6 20-8 30-4" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M35 25l5-5 5 5" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M40 20v12" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            {% if query %}
+                <h3>Ничего не найдено</h3>
+                <p>По запросу «{{ query }}» статей не обнаружено. Попробуйте изменить запрос.</p>
+            {% else %}
+                <h3>Статей пока нет</h3>
+                <p>Станьте первым автором</p>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}
